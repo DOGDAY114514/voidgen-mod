@@ -43,9 +43,9 @@ public class VoidFurnaceBlockEntity extends BlockEntity implements MenuProvider 
     public enum FaceMode { INPUT, OUTPUT, DISABLED }
 
     public static final int DATA_SLOTS = 8;
-    private static final int PUSH_BUDGET = 4_096;
-    private static final int WIRELESS_MIN_BUDGET = 4_096;
-    private static final int WIRELESS_MAX_BUDGET = 65_536;
+    private static final int PUSH_BUDGET = Integer.MAX_VALUE;
+    private static final int WIRELESS_MIN_BUDGET = Integer.MAX_VALUE;
+    private static final int WIRELESS_MAX_BUDGET = Integer.MAX_VALUE;
     private static final int WIRELESS_CHECK_LIMIT = 64;
 
     private final ItemStackHandler inputs;
@@ -300,9 +300,8 @@ public class VoidFurnaceBlockEntity extends BlockEntity implements MenuProvider 
             gridHost();
         }
         process(level);
-        if (level.getGameTime() % 5L == 0L) {
-            pushOutputs(level);
-        }
+        // Eject every tick: output push is now capped only by the int limit.
+        pushOutputs(level);
     }
 
     private void refreshCaches() {
@@ -455,11 +454,9 @@ public class VoidFurnaceBlockEntity extends BlockEntity implements MenuProvider 
         }
     }
 
-    /** Per-push wireless budget: 5 ticks worth of output, clamped between 4k and 64k items. */
+    /** Output push budget: the int limit, so each push can drain everything that fits. */
     private int wirelessBudget() {
-        long perTick = rate();
-        long budget = Math.max(WIRELESS_MIN_BUDGET, perTick * 5L);
-        return (int) Math.min(WIRELESS_MAX_BUDGET, budget);
+        return Integer.MAX_VALUE;
     }
 
     private int pushTo(IItemHandler handler, int max) {
